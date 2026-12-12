@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hang MU</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="loading">
+    <div class="loading-flame"></div>
+    <p>Đang thắp lửa trong hang...</p>
+  </div>
+
+  <!-- Màn tạo nhân vật -->
+  <aside id="creator" class="panel hidden">
+    <h1>HANG <span>MU</span></h1>
+    <p class="sub" id="creator-sub">Tạo nhân vật để bước vào hang Quỷ Đỏ</p>
+
+    <div class="row">
+      <label class="field grow">Tên
+        <input id="f-name" maxlength="16" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="field num">Số áo
+        <input id="f-number" type="number" min="1" max="99" />
+      </label>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Bộ áo đấu</div>
+      <div class="chips" id="kits"></div>
+      <div class="colors">
+        <label>Áo<input type="color" id="f-shirt" /></label>
+        <label>Quần<input type="color" id="f-shorts" /></label>
+        <label>Tất<input type="color" id="f-socks" /></label>
+        <label>Viền / số<input type="color" id="f-trim" /></label>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Màu da</div>
+      <div class="swatches" id="skins"></div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Tóc</div>
+      <div class="chips" id="hairstyles"></div>
+      <div class="colors">
+        <label>Màu tóc<input type="color" id="f-hair" /></label>
+        <label>Màu mắt<input type="color" id="f-eyes" /></label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btn-random" type="button">🎲 Ngẫu nhiên</button>
+      <button id="btn-enter" type="button" class="primary">Vào hang 🔥</button>
+    </div>
+    <p class="note">Kéo chuột để xoay nhân vật. Nhân vật được lưu trong cookie của trình duyệt này (30 ngày).</p>
+  </aside>
+
+  <!-- Giao diện khi đang trong hang -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-name" id="hud-name"></div>
+      <button id="btn-edit" type="button">✏️ Sửa nhân vật</button>
+    </div>
+    <div class="hud-help">
+      <b>WASD</b>/<b>↑↓←→</b> đi · <b>Shift</b> chạy · <b>Space</b> nhảy ·
+      <b>kéo chuột</b> xoay camera · <b>lăn chuột</b> zoom · <b>E</b> hoặc <b>click</b> vào khung để xem
+    </div>
+    <div class="prompt hidden" id="prompt"></div>
+  </div>
+
+  <!-- Xem ảnh / video phóng to -->
+  <div id="lightbox" class="hidden">
+    <div class="lb-backdrop"></div>
+    <div class="lb-content">
+      <button class="lb-close" type="button" aria-label="Đóng">✕</button>
+      <div class="lb-media"></div>
+      <div class="lb-title"></div>
+      <div class="lb-caption"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

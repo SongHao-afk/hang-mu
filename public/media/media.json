@@ -1,0 +1,14 @@
+{
+  "items": [
+    { "type": "image", "src": "media/old-trafford.jpg", "title": "Old Trafford", "caption": "Nhà hát của những giấc mơ" },
+    { "type": "image", "src": "media/treble-1999.jpg", "title": "Cú ăn ba 1999", "caption": "Barcelona, 26/05/1999" },
+    { "type": "image", "src": "media/sir-alex.jpg", "title": "Sir Alex Ferguson", "caption": "26 năm, 38 danh hiệu" },
+    { "type": "video", "src": "media/highlights.mp4", "title": "Những bàn thắng đáng nhớ", "caption": "Video highlight" },
+    { "type": "image", "src": "media/class-of-92.jpg", "title": "Thế hệ 92", "caption": "Class of '92" },
+    { "type": "image", "src": "media/manchester.jpg", "title": "Thành phố Manchester", "caption": "Nơi Quỷ Đỏ ra đời" },
+    { "type": "image", "src": "media/moscow-2008.jpg", "title": "Moscow 2008", "caption": "Champions League lần thứ ba" },
+    { "type": "video", "src": "media/stretford-end.mp4", "title": "Stretford End", "caption": "Khán đài cuồng nhiệt nhất" },
+    { "type": "image", "src": "media/munich-1958.jpg", "title": "Tưởng nhớ Munich 1958", "caption": "Những thiên thần Busby" },
+    { "type": "image", "src": "media/so-7.jpg", "title": "Huyền thoại số 7", "caption": "Best · Cantona · Beckham · Ronaldo" }
+  ]
+}
