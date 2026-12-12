@@ -7,6 +7,11 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hang MU" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <title>Hang MU</title>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
@@ -60,6 +65,10 @@
     <div class="actions">
       <button id="btn-random" type="button">🎲 Ngẫu nhiên</button>
       <button id="btn-enter" type="button" class="primary">Vào hang 🔥</button>
+    </div>
+    <div class="install-tip hidden" id="install-tip">
+      <span id="install-text"></span>
+      <button id="btn-install" type="button" class="hidden">📲 Cài như app</button>
     </div>
     <p class="note"><span class="desktop-only">Kéo chuột</span><span class="touch-only">Vuốt màn hình</span> để xoay nhân vật. Nhân vật được lưu trong cookie của trình duyệt này (30 ngày).</p>
   </aside>

@@ -21,6 +21,11 @@ chạm nửa trái màn hình là cần gạt hiện ra dưới ngón tay, kéo 
 nút **Nhảy** góc phải · vuốt màn hình để xoay camera · chụm/banh 2 ngón để zoom · chạm vào khung để xem ·
 💬 chat · nút ⛶ toàn màn hình (Android; iPhone không hỗ trợ).
 
+**Ẩn thanh địa chỉ trên điện thoại:** bấm "Vào hang" là tự bật toàn màn hình (Android). Muốn mở như app
+(cả Android lẫn iPhone): Android dùng nút **📲 Cài như app** trong màn tạo nhân vật hoặc menu ⋮ →
+*Thêm vào màn hình chính*; iPhone bấm **Chia sẻ** → *Thêm vào MH chính*. Mở từ icon sẽ không còn thanh
+trình duyệt (`public/manifest.webmanifest`, icon trong `public/icons/`).
+
 ## Nhiều người chơi (multiplayer)
 
 Mọi người vào web chung một hang: thấy nhân vật của nhau đi lại, nhảy, chat (bong bóng trên đầu 10 giây),

@@ -134,6 +134,14 @@ input[type="color"]::-webkit-color-swatch { border: none; border-radius: 5px; }
 .actions { display: flex; gap: 10px; margin-top: 14px; }
 .actions button { flex: 1; padding: 12px; }
 .note { font-size: 12px; color: var(--muted); margin: 12px 0 0; line-height: 1.45; }
+.install-tip {
+  margin-top: 12px; padding: 9px 11px; border-radius: 10px;
+  border: 1px dashed rgba(251, 225, 34, 0.45); background: rgba(251, 225, 34, 0.06);
+  font-size: 12.5px; line-height: 1.45; color: var(--ink);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.install-tip b { color: var(--gold); }
+.install-tip button { padding: 6px 12px; font-size: 13px; font-weight: 700; background: var(--red); border-color: #ff5a62; }
 
 /* ---------- HUD ---------- */
 #hud {

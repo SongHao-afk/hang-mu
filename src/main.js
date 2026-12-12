@@ -31,6 +31,15 @@ window.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'touch') root.classList.add('touch');
 }, { capture: true, passive: true });
 const isTouchUI = () => root.classList.contains('touch');
+// đang mở từ icon trên màn hình chính (đã "cài như app") -> không có thanh trình duyệt
+const isInstalled = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/** Ẩn thanh địa chỉ: xin toàn màn hình (Android/máy tính bảng; iPhone không cho web làm việc này). */
+function goFullscreen() {
+  if (!document.fullscreenEnabled || document.fullscreenElement || isInstalled()) return;
+  root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}
 
 async function main() {
   // ---------- Renderer / scene ----------
@@ -136,6 +145,8 @@ async function main() {
   const ui = createCreatorUI({
     onChange: (cfg) => setAvatar(cfg),
     onEnter: async (cfg) => {
+      // phải gọi ngay trong lúc người dùng vừa bấm nút thì trình duyệt mới cho
+      if (isTouchUI()) goFullscreen();
       try {
         await saveCharacter(cfg);
       } catch (err) {
@@ -235,14 +246,50 @@ async function main() {
 
   // ---------- Toàn màn hình (Android / máy tính bảng; iPhone không hỗ trợ) ----------
   const fullBtn = $('btn-full');
-  if (document.fullscreenEnabled && prefersTouch()) {
+  if (document.fullscreenEnabled && prefersTouch() && !isInstalled()) {
     fullBtn.classList.remove('hidden');
     fullBtn.addEventListener('click', () => {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      else root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+      else goFullscreen();
       fullBtn.blur();
     });
   }
+
+  // ---------- Mẹo "cài như app" để mở không còn thanh địa chỉ ----------
+  const tipEl = $('install-tip');
+  const tipText = $('install-text');
+  const installBtn = $('btn-install');
+  let installPrompt = null;
+  function renderInstallTip() {
+    const show = isTouchUI() && !isInstalled();
+    tipEl.classList.toggle('hidden', !show);
+    if (!show) return;
+    installBtn.classList.toggle('hidden', !installPrompt);
+    if (installPrompt) tipText.replaceChildren('📱 Cài Hang MU lên màn hình chính để mở toàn màn hình như app.');
+    else {
+      const b = document.createElement('b');
+      b.textContent = isIOS() ? 'Chia sẻ ⬆ → “Thêm vào MH chính”' : 'menu ⋮ → “Thêm vào màn hình chính”';
+      tipText.replaceChildren('📱 Mẹo: bấm ', b, ' rồi mở từ icon để chơi toàn màn hình, không còn thanh địa chỉ.');
+    }
+  }
+  // Chrome/Android: cho cài bằng 1 nút
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    renderInstallTip();
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    tipEl.classList.add('hidden');
+  });
+  installBtn.addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice.catch(() => {});
+    installPrompt = null;
+    renderInstallTip();
+  });
+  renderInstallTip();
 
   // ---------- Xem phóng to ----------
   const lb = $('lightbox');
