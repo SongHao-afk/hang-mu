@@ -9,7 +9,7 @@ const DEFAULT_ITEMS = [
   { type: 'image', src: 'media/old-trafford.jpg', title: 'Old Trafford', caption: 'Nhà hát của những giấc mơ' },
 ];
 
-/** Đọc danh sách ảnh/video từ public/media/media.json */
+/** Đọc public/media/media.json → { items: ảnh/video treo trên vách, music: đường dẫn nhạc nền hoặc null } */
 export async function loadMediaManifest() {
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}media/media.json`, { cache: 'no-cache' });
@@ -18,10 +18,13 @@ export async function loadMediaManifest() {
       (it) => it && (it.type === 'image' || it.type === 'video') && typeof it.src === 'string'
     );
     if (items.length > MAX_FRAMES) console.warn(`Chỉ treo được ${MAX_FRAMES} khung, bỏ qua ${items.length - MAX_FRAMES} mục.`);
-    return items.length ? items.slice(0, MAX_FRAMES) : DEFAULT_ITEMS;
+    return {
+      items: items.length ? items.slice(0, MAX_FRAMES) : DEFAULT_ITEMS,
+      music: typeof data.music === 'string' && data.music ? data.music : null,
+    };
   } catch (err) {
     console.warn('Không đọc được media/media.json, dùng danh sách mặc định.', err);
-    return DEFAULT_ITEMS;
+    return { items: DEFAULT_ITEMS, music: null };
   }
 }
 

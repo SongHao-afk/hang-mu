@@ -52,3 +52,12 @@ export async function saveCharacter(character) {
 export async function clearCharacter() {
   writeCookie(COOKIE_NAME, '', 0);
 }
+
+// Tắt/bật nhạc nền — cookie riêng, nhỏ, đọc đồng bộ.
+const MUTE_COOKIE = 'hangmu_muted';
+export function loadMuted() {
+  return readCookie(MUTE_COOKIE) === '1';
+}
+export function saveMuted(muted) {
+  writeCookie(MUTE_COOKIE, muted ? '1' : '0', 365 * 86400);
+}

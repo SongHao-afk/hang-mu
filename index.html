@@ -64,11 +64,14 @@
   <div id="hud" class="hidden">
     <div class="hud-top">
       <div class="hud-name" id="hud-name"></div>
-      <button id="btn-edit" type="button">✏️ Sửa nhân vật</button>
+      <div class="hud-actions">
+        <button id="btn-music" type="button" title="Tắt/bật nhạc (M)">🔊</button>
+        <button id="btn-edit" type="button">✏️ Sửa nhân vật</button>
+      </div>
     </div>
     <div class="hud-help">
       <b>WASD</b>/<b>↑↓←→</b> đi · <b>Shift</b> chạy · <b>Space</b> nhảy ·
-      <b>kéo chuột</b> xoay camera · <b>lăn chuột</b> zoom · <b>E</b> hoặc <b>click</b> vào khung để xem
+      <b>kéo chuột</b> xoay camera · <b>lăn chuột</b> zoom · <b>E</b> hoặc <b>click</b> vào khung để xem · <b>M</b> tắt/bật nhạc
     </div>
     <div class="prompt hidden" id="prompt"></div>
   </div>
@@ -81,6 +84,7 @@
       <div class="lb-media"></div>
       <div class="lb-title"></div>
       <div class="lb-caption"></div>
+      <div class="lb-credit"></div>
     </div>
   </div>
 

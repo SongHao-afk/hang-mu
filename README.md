@@ -14,11 +14,14 @@ npm run build    # bản build tĩnh trong dist/
 ## Điều khiển
 
 WASD / phím mũi tên để đi · Shift chạy · Space nhảy · kéo chuột xoay camera · lăn chuột zoom ·
-E (khi đứng gần) hoặc click vào khung để xem to · Esc để đóng.
+E (khi đứng gần) hoặc click vào khung để xem to · Esc để đóng · M tắt/bật nhạc.
 
-## Thêm ảnh / video
+## Ảnh, video, nhạc nền
 
-Chép file vào `public/media/` và khai báo trong `public/media/media.json` (xem `public/media/README.md`).
+- 10 ảnh + 3 video lấy từ Wikimedia Commons (giấy phép tự do, ghi nguồn trong `public/media/README.md`
+  và hiện dưới mỗi ảnh khi xem phóng to).
+- Nhạc nền `public/assets/mandan.mp3` tự phát khi vào hang; nút 🔊 hoặc phím **M** để tắt/bật.
+- Thêm/đổi: chép file vào `public/media/` và khai báo trong `public/media/media.json`.
 
 ## Cấu trúc
 

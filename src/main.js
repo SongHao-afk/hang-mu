@@ -12,6 +12,7 @@ import { PlayerController } from './player.js';
 import { createInput } from './controls.js';
 import { createCreatorUI } from './ui.js';
 import { loadCharacter, saveCharacter } from './storage.js';
+import { createMusic } from './music.js';
 
 const CAVE_R = 22;
 const WALL_H = 8;
@@ -42,8 +43,9 @@ async function main() {
   scene.add(skyLight);
 
   // ---------- Hang, lửa, khung ảnh ----------
-  const items = await loadMediaManifest();
+  const { items, music: musicSrc } = await loadMediaManifest();
   const slots = computeSlots(items.length);
+  const music = createMusic(musicSrc ? resolveSrc(musicSrc) : null);
   const cave = createCave(scene, { radius: CAVE_R, wallHeight: WALL_H, domeHeight: DOME_H, slots });
   const fire = createFirePillar(scene, { height: 13 });
   const gallery = createGallery(scene, items, slots, CAVE_R);
@@ -114,6 +116,7 @@ async function main() {
     nameEl.replaceChildren(cfg.name, num);
     player.spawn(player.root.position.x, player.root.position.z);
     gallery.playVideos();
+    music.start();
     input.reset();
   }
 
@@ -130,6 +133,21 @@ async function main() {
   }
   $('btn-edit').addEventListener('click', openCreator);
 
+  // ---------- Nhạc nền ----------
+  const musicBtn = $('btn-music');
+  const renderMusicBtn = () => {
+    musicBtn.textContent = music.muted ? '🔇' : '🔊';
+    musicBtn.title = music.muted ? 'Bật nhạc (M)' : 'Tắt nhạc (M)';
+  };
+  const toggleMusic = () => {
+    music.toggle();
+    renderMusicBtn();
+    musicBtn.blur();
+  };
+  musicBtn.addEventListener('click', toggleMusic);
+  musicBtn.classList.toggle('hidden', !music.available);
+  renderMusicBtn();
+
   // ---------- Xem phóng to ----------
   const lb = $('lightbox');
   const lbMedia = lb.querySelector('.lb-media');
@@ -141,6 +159,21 @@ async function main() {
     lbMedia.replaceChildren();
     const caption = lb.querySelector('.lb-caption');
     caption.replaceChildren(item.caption || '');
+    const credit = lb.querySelector('.lb-credit');
+    credit.replaceChildren();
+    if (item.credit && typeof item.credit === 'object') {
+      const { author, license, url } = item.credit;
+      const parts = [author && `Tác giả: ${author}`, license].filter(Boolean).join(' · ');
+      credit.append(parts);
+      if (typeof url === 'string' && /^https?:\/\//.test(url)) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = 'Nguồn';
+        credit.append(parts ? ' · ' : '', a);
+      }
+    }
     if (frame.failed) {
       const img = new Image();
       img.src = frame.poster.toDataURL('image/png');
@@ -154,6 +187,7 @@ async function main() {
       lbMedia.append(img);
     } else {
       frame.video?.pause();
+      music.duck(true);
       const v = document.createElement('video');
       v.src = resolveSrc(item.src);
       v.controls = true;
@@ -176,6 +210,7 @@ async function main() {
       v.load();
     }
     lightboxFrame.video?.play().catch(() => {});
+    music.duck(false);
     lightboxFrame = null;
     lb.classList.add('hidden');
     input.reset();
@@ -254,6 +289,7 @@ async function main() {
       creatorCamera(t);
       avatar.update(dt, t, 0, false);
     } else {
+      if (input.wasPressed('KeyM')) toggleMusic();
       if (!lightboxFrame) {
         player.update(dt, input);
         const near = nearestFrame();

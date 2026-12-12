@@ -1,14 +1,57 @@
 {
+  "music": "assets/mandan.mp3",
   "items": [
-    { "type": "image", "src": "media/old-trafford.jpg", "title": "Old Trafford", "caption": "Nhà hát của những giấc mơ" },
-    { "type": "image", "src": "media/treble-1999.jpg", "title": "Cú ăn ba 1999", "caption": "Barcelona, 26/05/1999" },
-    { "type": "image", "src": "media/sir-alex.jpg", "title": "Sir Alex Ferguson", "caption": "26 năm, 38 danh hiệu" },
-    { "type": "video", "src": "media/highlights.mp4", "title": "Những bàn thắng đáng nhớ", "caption": "Video highlight" },
-    { "type": "image", "src": "media/class-of-92.jpg", "title": "Thế hệ 92", "caption": "Class of '92" },
-    { "type": "image", "src": "media/manchester.jpg", "title": "Thành phố Manchester", "caption": "Nơi Quỷ Đỏ ra đời" },
-    { "type": "image", "src": "media/moscow-2008.jpg", "title": "Moscow 2008", "caption": "Champions League lần thứ ba" },
-    { "type": "video", "src": "media/stretford-end.mp4", "title": "Stretford End", "caption": "Khán đài cuồng nhiệt nhất" },
-    { "type": "image", "src": "media/munich-1958.jpg", "title": "Tưởng nhớ Munich 1958", "caption": "Những thiên thần Busby" },
-    { "type": "image", "src": "media/so-7.jpg", "title": "Huyền thoại số 7", "caption": "Best · Cantona · Beckham · Ronaldo" }
+    {
+      "type": "image", "src": "media/old-trafford.jpg", "title": "Old Trafford", "caption": "Nhà hát của những giấc mơ",
+      "credit": { "author": "Stacey MacNaught", "license": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Old_Trafford_(interior),_Manchester_United.jpg" }
+    },
+    {
+      "type": "image", "src": "media/trophy-cabinet.jpg", "title": "Phòng truyền thống", "caption": "Tủ danh hiệu trong bảo tàng Manchester United",
+      "credit": { "author": "Kskhh", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Manchester_United_trophy_cabinet.jpg" }
+    },
+    {
+      "type": "image", "src": "media/sir-alex.jpg", "title": "Sir Alex Ferguson", "caption": "Tượng đài trước khán đài mang tên ông",
+      "credit": { "author": "Seanpaune", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Sir_Alex_Ferguson_statue_at_Old_Trafford.jpg" }
+    },
+    {
+      "type": "video", "src": "media/garnacho-hojlund.webm", "title": "Garnacho & Højlund ghi bàn", "caption": "Trận gặp Aston Villa, quay từ khán đài",
+      "credit": { "author": "Locked Down Spectator", "license": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Alejandro_Garnacho_e_Rasmus_H%C3%B8jlund_marcam_gols_contra_o_Aston_Villa.webm" }
+    },
+    {
+      "type": "image", "src": "media/united-trinity.jpg", "title": "Bộ ba huyền thoại", "caption": "Best · Law · Charlton",
+      "credit": { "author": "Eirian Evans", "license": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:The_United_Trinity_statue_outside_Manchester_United_football_ground_-_geograph.org.uk_-_8107597.jpg" }
+    },
+    {
+      "type": "image", "src": "media/manchester.jpg", "title": "Thành phố Manchester", "caption": "Nơi Quỷ Đỏ ra đời",
+      "credit": { "author": "Anthony Parkes", "license": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:Manchester_Skyline_-_geograph.org.uk_-_3810636.jpg" }
+    },
+    {
+      "type": "image", "src": "media/cl-medals.jpg", "title": "Huy chương Champions League", "caption": "Vô địch 2008, á quân 2009 và 2011",
+      "credit": { "author": "Reubentg", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Manchester_United_Champions_League_Medals.jpg" }
+    },
+    {
+      "type": "video", "src": "media/training-2011.webm", "title": "Một buổi tập của MU", "caption": "Red Bull Arena, tháng 7/2011",
+      "credit": { "author": "cbetancourt", "license": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Manchester_United_Practice_Session_at_Red_Bull_Arena.webm" }
+    },
+    {
+      "type": "image", "src": "media/stretford-end.jpg", "title": "Stretford End", "caption": "Khán đài cuồng nhiệt nhất",
+      "credit": { "author": "HonorTheKing", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Stretford_End,_Old_Trafford.jpg" }
+    },
+    {
+      "type": "image", "src": "media/munich-clock.jpg", "title": "Tưởng nhớ Munich 1958", "caption": "Đồng hồ dừng ở thời khắc 6/2/1958",
+      "credit": { "author": "Øyvind Vik", "license": "Public domain", "url": "https://commons.wikimedia.org/wiki/File:Munich_clock.JPG" }
+    },
+    {
+      "type": "image", "src": "media/ronaldo.jpg", "title": "Huyền thoại số 7", "caption": "Cristiano Ronaldo tại Old Trafford",
+      "credit": { "author": "Paolo Camera", "license": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_~_Manchester_United.jpg" }
+    },
+    {
+      "type": "image", "src": "media/rooney.jpg", "title": "Wayne Rooney", "caption": "Chân sút vĩ đại nhất lịch sử CLB",
+      "credit": { "author": "Gordon Flood", "license": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Wayne_Rooney_vs_Everton_2009.jpg" }
+    },
+    {
+      "type": "video", "src": "media/manchester-1901.webm", "title": "Manchester năm 1901", "caption": "Phim tư liệu Mitchell & Kenyon",
+      "credit": { "author": "Mitchell & Kenyon / BFI", "license": "Public domain", "url": "https://commons.wikimedia.org/wiki/File:Manchester_Street_Scene_(1901).webm" }
+    }
   ]
 }
