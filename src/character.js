@@ -286,13 +286,133 @@ export function createCharacter(cfg) {
     armR.rotation.z = -0.05 - idle - lift;
     model.position.y = Math.abs(Math.sin(phase)) * 0.05 * moving;
     headPivot.rotation.y = Math.sin(t * 0.7) * 0.08 * (1 - moving);
+    updateBubble(dt);
+  }
+
+  // ---------- Bong bóng chat trên đầu ----------
+  let bubble = null;
+  let bubbleUntil = 0; // mốc thời gian thật (ms) — không phụ thuộc số khung hình
+  let bubbleScale = 1;
+
+  function clearBubble() {
+    if (!bubble) return;
+    group.remove(bubble);
+    bubble.material.map.dispose();
+    bubble.material.dispose();
+    bubble = null;
+  }
+
+  /** Hiện tin nhắn trên đầu trong `seconds` giây (tin mới thay tin cũ). */
+  function say(text, seconds = 10) {
+    clearBubble();
+    const { canvas, aspect } = drawBubble(text);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, color: '#d2d2d2' });
+    bubble = new THREE.Sprite(mat);
+    bubble.renderOrder = 10;
+    const w = 2.6;
+    const h = w / aspect;
+    bubble.userData.size = [w, h];
+    bubble.position.y = tag.position.y + 0.2 + h / 2;
+    group.add(bubble);
+    bubbleUntil = performance.now() + seconds * 1000;
+    bubbleScale = 0.6;
+  }
+
+  function updateBubble(dt) {
+    if (!bubble) return;
+    const bubbleLeft = (bubbleUntil - performance.now()) / 1000;
+    if (bubbleLeft <= 0) {
+      clearBubble();
+      return;
+    }
+    bubbleScale += (1 - bubbleScale) * (1 - Math.exp(-dt * 14)); // bật lên
+    const [w, h] = bubble.userData.size;
+    bubble.scale.set(w * bubbleScale, h * bubbleScale, 1);
+    bubble.material.opacity = Math.min(1, bubbleLeft / 0.8); // mờ dần ở giây cuối
   }
 
   function dispose() {
+    clearBubble();
     bag.geometries.forEach((g) => g.dispose());
     bag.materials.forEach((m) => m.dispose());
     bag.textures.forEach((t) => t.dispose());
   }
 
-  return { group, update, dispose };
+  return { group, update, dispose, say };
+}
+
+// ---------- Vẽ bong bóng chat ----------
+const BUBBLE_FONT = '600 36px "Segoe UI", system-ui, sans-serif';
+
+function wrapChat(g, text, maxWidth) {
+  const lines = [];
+  let line = '';
+  const push = (word) => {
+    const test = line ? `${line} ${word}` : word;
+    if (g.measureText(test).width <= maxWidth) {
+      line = test;
+      return;
+    }
+    if (line) lines.push(line);
+    // từ quá dài (vd "hahahaha...") thì cắt theo ký tự
+    line = '';
+    for (const ch of word) {
+      if (g.measureText(line + ch).width > maxWidth) {
+        lines.push(line);
+        line = ch;
+      } else line += ch;
+    }
+  };
+  text.split(/\s+/).filter(Boolean).forEach(push);
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawBubble(text) {
+  const W = 640, PAD = 26, LINE = 46, TAIL = 20, MAX_LINES = 3;
+  const g0 = document.createElement('canvas').getContext('2d');
+  g0.font = BUBBLE_FONT;
+  let lines = wrapChat(g0, text, W - PAD * 2);
+  if (lines.length > MAX_LINES) {
+    lines = lines.slice(0, MAX_LINES);
+    lines[MAX_LINES - 1] = lines[MAX_LINES - 1].replace(/.{0,2}$/, '…');
+  }
+  const textW = Math.max(...lines.map((l) => g0.measureText(l).width));
+  const bw = Math.min(W - 4, textW + PAD * 2);
+  const bh = lines.length * LINE + PAD * 1.3;
+  const H = Math.ceil(bh + TAIL + 4);
+
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  const x0 = (W - bw) / 2;
+  g.fillStyle = 'rgba(255,255,255,0.95)';
+  g.strokeStyle = '#da020e';
+  g.lineWidth = 4;
+  g.beginPath();
+  g.roundRect(x0, 2, bw, bh, 22);
+  g.fill();
+  g.stroke();
+  // đuôi bong bóng
+  g.beginPath();
+  g.moveTo(W / 2 - 16, bh);
+  g.lineTo(W / 2, bh + TAIL);
+  g.lineTo(W / 2 + 16, bh);
+  g.closePath();
+  g.fill();
+  g.beginPath();
+  g.moveTo(W / 2 - 16, bh + 2);
+  g.lineTo(W / 2, bh + TAIL);
+  g.lineTo(W / 2 + 16, bh + 2);
+  g.stroke();
+
+  g.font = BUBBLE_FONT;
+  g.fillStyle = '#1a0a0a';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  lines.forEach((l, i) => g.fillText(l, W / 2, 2 + PAD * 0.65 + LINE * (i + 0.5)));
+  return { canvas: c, aspect: W / H };
 }

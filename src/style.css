@@ -131,8 +131,35 @@ input[type="color"]::-webkit-color-swatch { border: none; border-radius: 5px; }
 }
 .hud-name .num { color: var(--gold); margin-left: 6px; }
 .hud-actions { display: flex; gap: 8px; }
-#btn-edit, #btn-music { background: var(--glass); }
-#btn-music { width: 42px; padding: 9px 0; }
+#btn-edit, #btn-music, #btn-chat { background: var(--glass); }
+#btn-music, #btn-chat { width: 42px; padding: 9px 0; }
+
+/* ---------- Chat ---------- */
+.chat-log {
+  position: absolute; left: 16px; bottom: 116px;
+  width: min(420px, calc(100% - 32px));
+  display: flex; flex-direction: column; gap: 4px;
+  pointer-events: none;
+}
+.chat-log .msg {
+  align-self: flex-start; max-width: 100%;
+  background: rgba(0, 0, 0, 0.55); border-radius: 8px;
+  padding: 5px 10px; font-size: 14px; overflow-wrap: anywhere;
+  animation: chat-fade 1s ease 14s forwards;
+}
+.chat-log .msg b { color: var(--gold); }
+.chat-log.active .msg { animation: none; opacity: 1; }
+@keyframes chat-fade { to { opacity: 0; } }
+#chat-form {
+  position: absolute; left: 16px; bottom: 66px;
+  width: min(420px, calc(100% - 32px));
+  pointer-events: auto;
+}
+#chat-input {
+  width: 100%; font: inherit; font-size: 15px; color: var(--ink);
+  background: rgba(10, 2, 2, 0.88); border: 1px solid var(--red); border-radius: 10px;
+  padding: 10px 12px; outline: none; box-shadow: 0 0 18px rgba(218, 2, 14, 0.35);
+}
 .hud-help {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
   max-width: calc(100% - 32px);

@@ -65,15 +65,20 @@
     <div class="hud-top">
       <div class="hud-name" id="hud-name"></div>
       <div class="hud-actions">
+        <button id="btn-chat" type="button" title="Chat (Enter)">💬</button>
         <button id="btn-music" type="button" title="Tắt/bật nhạc (M)">🔊</button>
         <button id="btn-edit" type="button">✏️ Sửa nhân vật</button>
       </div>
     </div>
     <div class="hud-help">
       <b>WASD</b>/<b>↑↓←→</b> đi · <b>Shift</b> chạy · <b>Space</b> nhảy ·
-      <b>kéo chuột</b> xoay camera · <b>lăn chuột</b> zoom · <b>E</b> hoặc <b>click</b> vào khung để xem · <b>M</b> tắt/bật nhạc
+      <b>kéo chuột</b> xoay camera · <b>lăn chuột</b> zoom · <b>E</b> hoặc <b>click</b> vào khung để xem · <b>Enter</b> chat · <b>M</b> tắt/bật nhạc
     </div>
     <div class="prompt hidden" id="prompt"></div>
+    <div id="chat-log" class="chat-log"></div>
+    <form id="chat-form" class="hidden" autocomplete="off">
+      <input id="chat-input" placeholder="Nhập tin nhắn… (Enter gửi · Esc huỷ)" enterkeyhint="send" />
+    </form>
   </div>
 
   <!-- Xem ảnh / video phóng to -->

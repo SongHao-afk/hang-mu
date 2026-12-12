@@ -13,6 +13,7 @@ import { createInput } from './controls.js';
 import { createCreatorUI } from './ui.js';
 import { loadCharacter, saveCharacter } from './storage.js';
 import { createMusic } from './music.js';
+import { createChat } from './chat.js';
 
 const CAVE_R = 22;
 const WALL_H = 8;
@@ -123,6 +124,7 @@ async function main() {
   function openCreator() {
     mode = 'creator';
     document.activeElement?.blur();
+    chat.close();
     closeLightbox();
     player.spawn(SPAWN.x, SPAWN.z);
     creatorSpin = 0;
@@ -132,6 +134,19 @@ async function main() {
     ui.load(ui.config, true);
   }
   $('btn-edit').addEventListener('click', openCreator);
+
+  // ---------- Chat ----------
+  const chat = createChat({
+    onSend(text) {
+      avatar.say(text, 10);
+      chat.addMessage(ui.config.name, text);
+    },
+    onOpenChange(isOpen) {
+      input.reset(); // nhả hết phím đang giữ để nhân vật không tự đi
+      if (isOpen) showPrompt(null);
+    },
+  });
+  $('btn-chat').addEventListener('click', () => chat.open());
 
   // ---------- Nhạc nền ----------
   const musicBtn = $('btn-music');
@@ -290,9 +305,10 @@ async function main() {
       avatar.update(dt, t, 0, false);
     } else {
       if (input.wasPressed('KeyM')) toggleMusic();
+      if (!lightboxFrame && !chat.isOpen && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) chat.open();
       if (!lightboxFrame) {
         player.update(dt, input);
-        const near = nearestFrame();
+        const near = chat.isOpen ? null : nearestFrame();
         showPrompt(near);
         if (near && input.wasPressed('KeyE')) openLightbox(near);
         for (const c of input.takeClicks()) {
