@@ -14,6 +14,8 @@ import { createCreatorUI } from './ui.js';
 import { loadCharacter, saveCharacter } from './storage.js';
 import { createMusic } from './music.js';
 import { createChat } from './chat.js';
+import { createTouchControls, prefersTouch } from './touch.js';
+import { createMultiplayer, cleanChat } from './multiplayer.js';
 
 const CAVE_R = 22;
 const WALL_H = 8;
@@ -22,10 +24,19 @@ const SPAWN = { x: 0, z: 11 };
 
 const $ = (id) => document.getElementById(id);
 
+// Bật giao diện cảm ứng cho điện thoại/máy tính bảng (và khi lần đầu chạm vào màn hình)
+const root = document.documentElement;
+root.classList.toggle('touch', prefersTouch());
+window.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') root.classList.add('touch');
+}, { capture: true, passive: true });
+const isTouchUI = () => root.classList.contains('touch');
+
 async function main() {
   // ---------- Renderer / scene ----------
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  // màn điện thoại rất nét: giới hạn độ phân giải để không nóng máy / tụt khung hình
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, prefersTouch() ? 1.5 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -35,6 +46,14 @@ async function main() {
   scene.background = new THREE.Color('#060202');
   scene.fog = new THREE.FogExp2('#0b0303', 0.02);
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+  // Màn dọc (điện thoại dựng đứng) thì mở rộng góc nhìn dọc để không bị "hẹp như khe cửa"
+  function fitCamera() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    const a = camera.aspect;
+    camera.fov = a >= 1 ? 60 : THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(25)) / a)), 60, 78);
+    camera.updateProjectionMatrix();
+  }
+  fitCamera();
 
   scene.add(new THREE.AmbientLight('#4a2a24', 1.2));
   scene.add(new THREE.HemisphereLight('#5a2018', '#0a0505', 0.6));
@@ -81,12 +100,38 @@ async function main() {
   }
 
   const input = createInput(renderer.domElement);
+  const touch = createTouchControls(input, {
+    zone: $('stick-zone'),
+    base: $('stick-base'),
+    knob: $('stick-knob'),
+    jumpBtn: $('btn-jump'),
+  });
   let mode = 'creator';
   let creatorSpin = 0;
 
   const creatorEl = $('creator');
   const hudEl = $('hud');
   const promptEl = $('prompt');
+  const onlineEl = $('hud-online');
+  const touchHelp = $('touch-help');
+  let touchHelpTimer = null;
+
+  // ---------- Multiplayer ----------
+  const mp = createMultiplayer({
+    scene,
+    caveRadius: CAVE_R,
+    onStatus({ state, count }) {
+      onlineEl.classList.toggle('hidden', state === 'off' || state === 'idle');
+      onlineEl.classList.toggle('online', state === 'online');
+      onlineEl.classList.toggle('warn', state === 'retrying' || state === 'error');
+      onlineEl.textContent = state === 'online' ? `👥 ${count} người trong hang`
+        : state === 'connecting' ? '⏳ Đang kết nối…'
+        : state === 'error' ? '⚠️ Không kết nối được, đang chơi một mình'
+        : '⚠️ Mất kết nối, đang thử lại…';
+    },
+    onChat: (name, text) => chat.addMessage(name, text),
+    onNotice: (text) => chat.addNotice(text),
+  });
 
   const ui = createCreatorUI({
     onChange: (cfg) => setAvatar(cfg),
@@ -115,10 +160,21 @@ async function main() {
     num.className = 'num';
     num.textContent = `#${cfg.number}`;
     nameEl.replaceChildren(cfg.name, num);
-    player.spawn(player.root.position.x, player.root.position.z);
+    // đứng lệch nhau một chút để nhiều người vào cùng lúc không chồng lên nhau
+    player.spawn(SPAWN.x + (Math.random() - 0.5) * 6, SPAWN.z + (Math.random() - 0.5) * 3);
     gallery.playVideos();
     music.start();
     input.reset();
+    touch.layout();
+    mp.enter(cfg, { x: player.root.position.x, z: player.root.position.z, f: player.facing });
+    if (isTouchUI()) {
+      touchHelp.classList.remove('hidden', 'fade');
+      clearTimeout(touchHelpTimer);
+      touchHelpTimer = setTimeout(() => {
+        touchHelp.classList.add('fade');
+        touchHelpTimer = setTimeout(() => touchHelp.classList.add('hidden'), 900);
+      }, 9000);
+    }
   }
 
   function openCreator() {
@@ -126,20 +182,33 @@ async function main() {
     document.activeElement?.blur();
     chat.close();
     closeLightbox();
+    touch.release();
+    mp.leave();
     player.spawn(SPAWN.x, SPAWN.z);
     creatorSpin = 0;
     hudEl.classList.add('hidden');
     promptEl.classList.add('hidden');
     creatorEl.classList.remove('hidden');
+    creatorEl.scrollTop = 0;
     ui.load(ui.config, true);
   }
   $('btn-edit').addEventListener('click', openCreator);
 
   // ---------- Chat ----------
+  let lastChatAt = -1e9;
   const chat = createChat({
-    onSend(text) {
+    onSend(raw) {
+      const text = cleanChat(raw);
+      if (!text) return;
+      const now = performance.now();
+      if (now - lastChatAt < 800) {
+        chat.addNotice('Gửi chậm lại chút nhé…');
+        return;
+      }
+      lastChatAt = now;
       avatar.say(text, 10);
-      chat.addMessage(ui.config.name, text);
+      chat.addMessage(ui.config.name, text, true);
+      mp.sendChat(text);
     },
     onOpenChange(isOpen) {
       input.reset(); // nhả hết phím đang giữ để nhân vật không tự đi
@@ -147,6 +216,7 @@ async function main() {
     },
   });
   $('btn-chat').addEventListener('click', () => chat.open());
+  mp.connect(); // kết nối sẵn để thấy người khác cả lúc đang tạo nhân vật
 
   // ---------- Nhạc nền ----------
   const musicBtn = $('btn-music');
@@ -162,6 +232,17 @@ async function main() {
   musicBtn.addEventListener('click', toggleMusic);
   musicBtn.classList.toggle('hidden', !music.available);
   renderMusicBtn();
+
+  // ---------- Toàn màn hình (Android / máy tính bảng; iPhone không hỗ trợ) ----------
+  const fullBtn = $('btn-full');
+  if (document.fullscreenEnabled && prefersTouch()) {
+    fullBtn.classList.remove('hidden');
+    fullBtn.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+      fullBtn.blur();
+    });
+  }
 
   // ---------- Xem phóng to ----------
   const lb = $('lightbox');
@@ -266,11 +347,18 @@ async function main() {
       promptEl.classList.add('hidden');
       return;
     }
-    const kbd = document.createElement('kbd');
-    kbd.textContent = 'E';
-    promptEl.replaceChildren(kbd, `${frame.item.type === 'video' ? 'Xem video' : 'Xem ảnh'}: ${frame.item.title || ''}`);
+    const label = `${frame.item.type === 'video' ? 'Xem video' : 'Xem ảnh'}: ${frame.item.title || ''}`;
+    if (isTouchUI()) promptEl.replaceChildren(`👆 Chạm để ${label.charAt(0).toLowerCase()}${label.slice(1)}`);
+    else {
+      const kbd = document.createElement('kbd');
+      kbd.textContent = 'E';
+      promptEl.replaceChildren(kbd, label);
+    }
     promptEl.classList.remove('hidden');
   }
+  promptEl.addEventListener('click', () => {
+    if (promptFor && mode === 'cave' && !lightboxFrame) openLightbox(promptFor);
+  });
 
   // ---------- Camera ----------
   const camPos = new THREE.Vector3(8, 7, 16);
@@ -278,16 +366,19 @@ async function main() {
   const wantPos = new THREE.Vector3();
   const wantLook = new THREE.Vector3();
 
+  const sheetLayout = matchMedia('(orientation: portrait) and (max-width: 760px)');
   function creatorCamera(t) {
     const p = player.root.position;
     const len = Math.hypot(p.x, p.z) || 1;
     const tcx = -p.x / len, tcz = -p.z / len; // hướng về tâm hang
-    const wide = window.innerWidth > 760;
-    const dist = wide ? 4.6 : 5.4;
+    // panel nằm bên trái (máy tính, điện thoại xoay ngang) hay nằm dưới đáy (điện thoại dựng đứng)
+    const wide = !sheetLayout.matches;
+    // màn dọc: lùi xa hơn và nhìn xuống thấp để cả người nằm gọn phía trên panel
+    const dist = wide ? 4.6 : 6.2;
     wantPos.set(p.x + tcx * dist, 1.5, p.z + tcz * dist);
     // vector "phải" của camera = (tcz, 0, -tcx); dời điểm nhìn sang trái để nhân vật nằm bên phải panel
     const shift = wide ? 1.0 : 0;
-    wantLook.set(p.x - tcz * shift, wide ? 1.0 : 0.35, p.z + tcx * shift);
+    wantLook.set(p.x - tcz * shift, wide ? 1.0 : -1.6, p.z + tcx * shift);
     player.root.rotation.y = Math.atan2(tcx, tcz) + Math.sin(t * 0.5) * 0.45 + creatorSpin;
   }
 
@@ -323,6 +414,9 @@ async function main() {
       avatar.update(dt, t, player.moveAmount, !player.onGround);
     }
 
+    const p = player.root.position;
+    mp.update(dt, t, mode === 'cave' ? { x: p.x, y: p.y, z: p.z, f: player.facing, m: player.moveAmount } : null);
+
     fire.update(t, dt);
     for (const m of torchMats) m.uniforms.uTime.value = t;
 
@@ -338,8 +432,7 @@ async function main() {
 
   window.addEventListener('resize', () => {
     const w = window.innerWidth, h = window.innerHeight;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    fitCamera();
     renderer.setSize(w, h);
     composer.setSize(w, h);
   });

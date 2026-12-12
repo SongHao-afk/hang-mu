@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RUN_THRESHOLD } from './touch.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -42,13 +43,23 @@ export class PlayerController {
     this.pitch = clamp(this.pitch + drag.y * 0.004, -0.15, 1.15);
     this.dist = clamp(this.dist * (1 + input.takeWheel() * 0.001), 2.5, 12);
 
-    const fwd = (input.isDown('KeyW', 'ArrowUp') ? 1 : 0) - (input.isDown('KeyS', 'ArrowDown') ? 1 : 0);
-    const str = (input.isDown('KeyD', 'ArrowRight') ? 1 : 0) - (input.isDown('KeyA', 'ArrowLeft') ? 1 : 0);
+    let fwd = (input.isDown('KeyW', 'ArrowUp') ? 1 : 0) - (input.isDown('KeyS', 'ArrowDown') ? 1 : 0);
+    let str = (input.isDown('KeyD', 'ArrowRight') ? 1 : 0) - (input.isDown('KeyA', 'ArrowLeft') ? 1 : 0);
+    let run = input.isDown('ShiftLeft', 'ShiftRight');
+    let amount = 1; // cần gạt đẩy nhẹ thì đi chậm
+    const stick = input.stick;
+    if (stick && (stick.x || stick.y)) {
+      const mag = Math.min(1, Math.hypot(stick.x, stick.y));
+      fwd = stick.y;
+      str = stick.x;
+      amount = clamp(mag / 0.7, 0.35, 1);
+      run = run || mag >= RUN_THRESHOLD;
+    }
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
     let mx = -s * fwd + c * str;
     let mz = -c * fwd - s * str;
     const len = Math.hypot(mx, mz);
-    const speed = input.isDown('ShiftLeft', 'ShiftRight') ? 8 : 4.5;
+    const speed = run ? 8 : 4.5 * amount;
     if (len > 0) {
       mx /= len;
       mz /= len;

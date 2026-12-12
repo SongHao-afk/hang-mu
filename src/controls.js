@@ -12,7 +12,7 @@ export function createInput(dom) {
   const pressed = new Set();
   let dragX = 0, dragY = 0, wheel = 0;
   const clicks = [];
-  let pointer = null;
+  const stick = { x: 0, y: 0 }; // cần gạt cảm ứng: x phải, y tới, độ lớn 0..1
 
   window.addEventListener('keydown', (e) => {
     if (isTyping(e)) return;
@@ -23,26 +23,52 @@ export function createInput(dom) {
   window.addEventListener('keyup', (e) => down.delete(e.code));
   window.addEventListener('blur', () => down.clear());
 
+  // ---- Chuột / ngón tay trên canvas: kéo = xoay camera, chụm 2 ngón = zoom, chạm nhẹ = click ----
+  const pointers = new Map(); // pointerId -> { x, y, moved, touch }
+  let pinchDist = 0;
+  let pinched = false; // đã chụm trong lần chạm này -> không tính là click
+
+  const distance = () => {
+    const [a, b] = [...pointers.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+
   dom.addEventListener('pointerdown', (e) => {
-    pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 };
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, moved: 0, touch: e.pointerType !== 'mouse' });
     dom.setPointerCapture(e.pointerId);
+    if (pointers.size === 1) pinched = false;
+    if (pointers.size === 2) {
+      pinchDist = distance();
+      pinched = true;
+    }
   });
   dom.addEventListener('pointermove', (e) => {
-    if (!pointer || e.pointerId !== pointer.id) return;
-    const dx = e.clientX - pointer.x, dy = e.clientY - pointer.y;
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
-    pointer.moved += Math.abs(dx) + Math.abs(dy);
-    dragX += dx;
-    dragY += dy;
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    p.moved += Math.abs(dx) + Math.abs(dy);
+    if (pointers.size >= 2) {
+      const d = distance();
+      wheel += (pinchDist - d) * 3.5; // chụm lại = zoom ra, banh ra = zoom vào
+      pinchDist = d;
+    } else {
+      dragX += dx;
+      dragY += dy;
+    }
   });
   const end = (e) => {
-    if (!pointer || e.pointerId !== pointer.id) return;
-    if (pointer.moved < 6 && e.type === 'pointerup') clicks.push({ x: e.clientX, y: e.clientY });
-    pointer = null;
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    pointers.delete(e.pointerId);
+    const limit = p.touch ? 12 : 6;
+    if (e.type === 'pointerup' && !pinched && p.moved < limit) clicks.push({ x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) pinchDist = 0;
   };
   dom.addEventListener('pointerup', end);
   dom.addEventListener('pointercancel', end);
+  dom.addEventListener('lostpointercapture', end);
   dom.addEventListener('wheel', (e) => {
     e.preventDefault();
     wheel += e.deltaY;
@@ -52,6 +78,17 @@ export function createInput(dom) {
   return {
     isDown: (...codes) => codes.some((c) => down.has(c)),
     wasPressed: (code) => pressed.has(code),
+    /** nút ảo (vd. nút Nhảy trên điện thoại) */
+    press(code) {
+      pressed.add(code);
+    },
+    get stick() {
+      return stick;
+    },
+    setStick(x, y) {
+      stick.x = x;
+      stick.y = y;
+    },
     takeDrag() {
       const d = { x: dragX, y: dragY };
       dragX = dragY = 0;
@@ -74,6 +111,7 @@ export function createInput(dom) {
       pressed.clear();
       clicks.length = 0;
       dragX = dragY = wheel = 0;
+      stick.x = stick.y = 0;
     },
   };
 }

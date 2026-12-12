@@ -1,6 +1,4 @@
-// Ô chat + khung lịch sử tin nhắn.
-// Hiện chỉ chạy trên máy người chơi. Khi có multiplayer: gửi tin trong onSend,
-// và gọi addMessage(...) + avatar.say(...) khi nhận tin của người khác.
+// Ô chat + khung lịch sử tin nhắn. Gửi/nhận qua mạng do multiplayer.js lo (main.js nối hai bên).
 
 const $ = (id) => document.getElementById(id);
 export const MAX_CHAT_LENGTH = 80;
@@ -44,14 +42,26 @@ export function createChat({ onSend, onOpenChange }) {
   });
   field.addEventListener('blur', () => setOpen(false));
 
-  function addMessage(name, text) {
+  function push(row) {
+    log.append(row);
+    while (log.children.length > MAX_LOG) log.firstElementChild.remove();
+  }
+
+  /** chữ người khác gửi chỉ được chèn dạng text (không bao giờ dùng innerHTML) */
+  function addMessage(name, text, mine = false) {
     const row = document.createElement('div');
-    row.className = 'msg';
+    row.className = mine ? 'msg mine' : 'msg';
     const who = document.createElement('b');
     who.textContent = `${name}: `;
     row.append(who, text);
-    log.append(row);
-    while (log.children.length > MAX_LOG) log.firstElementChild.remove();
+    push(row);
+  }
+
+  function addNotice(text) {
+    const row = document.createElement('div');
+    row.className = 'msg notice';
+    row.textContent = text;
+    push(row);
   }
 
   return {
@@ -61,5 +71,6 @@ export function createChat({ onSend, onOpenChange }) {
     open: () => setOpen(true),
     close: () => setOpen(false),
     addMessage,
+    addNotice,
   };
 }
